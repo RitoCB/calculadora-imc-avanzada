@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de IMC Avanzada</title>
+    <!-- Carga de Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de React y ReactDOM desde CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Carga de Babel para transpilación JSX en el navegador (¡Solo para desarrollo/demostración!) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Configuración de la fuente Inter para Tailwind CSS -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div> <!-- Aquí se montará tu aplicación React -->
+
+    <script type="text/babel">
+        // Componente principal de la aplicación
+        const App = () => {
+            // Estados para almacenar los datos de entrada del usuario
+            const [height, setHeight] = React.useState(''); // Altura en cm
+            const [weight, setWeight] = React.useState(''); // Peso en kg
+            const [age, setAge] = React.useState('');     // Edad
+            const [gender, setGender] = React.useState(''); // Género
+            const [trainingDays, setTrainingDays] = React.useState(''); // Días de entrenamiento a la semana
+            const [trainingDuration, setTrainingDuration] = React.useState(''); // Duración aproximada por entrenamiento (en minutos)
+            const [intensity, setIntensity] = React.useState(''); // Intensidad del entrenamiento
+            const [discipline, setDiscipline] = React.useState(''); // Tipo de disciplina deportiva
+            const [goal, setGoal] = React.useState(''); // Objetivo del usuario
+
+            // Estados para almacenar los resultados y recomendaciones
+            const [bmi, setBmi] = React.useState(null);
+            const [bmiCategory, setBmiCategory] = React.useState('');
+            const [advancedAnalysis, setAdvancedAnalysis] = React.useState('');
+            const [recommendations, setRecommendations] = React.useState('');
+            const [showResults, setShowResults] = React.useState(false); // Para mostrar/ocultar la sección de resultados
+
+            // Función para calcular el IMC y generar el análisis avanzado
+            const calculateAndAnalyze = () => {
+                // Validar entradas básicas
+                if (!height || !weight || !age || !gender || !trainingDays || !trainingDuration || !intensity || !discipline || !goal) {
+                    setBmi(null);
+                    setBmiCategory('');
+                    setAdvancedAnalysis('Por favor, completa todos los campos para obtener un análisis completo.');
+                    setRecommendations('');
+                    setShowResults(true);
+                    return;
+                }
+
+                const hInMeters = parseFloat(height) / 100; // Convertir altura de cm a metros
+                const wInKg = parseFloat(weight);
+
+                // Calcular IMC
+                const calculatedBmi = wInKg / (hInMeters * hInMeters);
+                setBmi(calculatedBmi.toFixed(2)); // Redondear a 2 decimales
+
+                // Determinar categoría del IMC
+                let category = '';
+                if (calculatedBmi < 18.5) {
+                    category = 'Bajo peso';
+                } else if (calculatedBmi >= 18.5 && calculatedBmi < 24.9) {
+                    category = 'Peso normal';
+                } else if (calculatedBmi >= 25 && calculatedBmi < 29.9) {
+                    category = 'Sobrepeso';
+                } else {
+                    category = 'Obesidad';
+                }
+                setBmiCategory(category);
+
+                // Generar análisis avanzado y recomendaciones
+                let analysisText = `Tu IMC es ${calculatedBmi.toFixed(2)}, lo que te sitúa en la categoría de "${category}". `;
+                let recommendationsText = 'A continuación, algunas recomendaciones personalizadas:\n\n';
+
+                // Análisis basado en edad y género
+                if (age < 18) {
+                    analysisText += 'Para menores de 18 años, el IMC debe interpretarse con tablas de crecimiento específicas. Consulta a un profesional de la salud.';
+                    recommendationsText += 'Para niños y adolescentes, es crucial el seguimiento de un pediatra o nutricionista infantil para un desarrollo saludable.';
+                } else if (age >= 65) {
+                    analysisText += 'En personas mayores, el IMC puede no reflejar con precisión la composición corporal debido a la posible pérdida de masa muscular. Es importante considerar la masa muscular y la fuerza.';
+                    recommendationsText += 'En la tercera edad, prioriza una dieta rica en proteínas para mantener la masa muscular y realiza ejercicios de fuerza adaptados. Consulta a tu médico.';
+                } else {
+                    analysisText += `Considerando tu edad (${age} años) y género (${gender === 'male' ? 'masculino' : 'femenino'}), esta es una referencia inicial.`;
+                }
+
+                // Análisis y recomendaciones basadas en actividad física y disciplina
+                const totalTrainingMinutes = parseInt(trainingDays) * parseInt(trainingDuration);
+                analysisText += ` Entrenas ${trainingDays} días a la semana, con una duración aproximada de ${trainingDuration} minutos por sesión y una intensidad ${intensity}. Tu disciplina es ${discipline}.`;
+
+                if (category === 'Sobrepeso' || category === 'Obesidad') {
+                    if (discipline === 'Fuerza (levantamiento de pesas)' && intensity === 'Alta') {
+                        analysisText += ' Dada tu disciplina y alta intensidad en levantamiento de pesas, es posible que una parte significativa de tu peso sea masa muscular. Sin embargo, es recomendable evaluar tu porcentaje de grasa corporal con un profesional.';
+                        recommendationsText += 'Para el sobrepeso/obesidad: Si eres levantador de pesas, enfócate en la recomposición corporal. Mantén tu entrenamiento de fuerza y ajusta tu dieta para crear un ligero déficit calórico, priorizando proteínas. Considera añadir cardio moderado.\n\n';
+                    } else if (totalTrainingMinutes < 150 && intensity === 'Baja') {
+                        analysisText += ' Tu nivel de actividad física es bajo. Esto contribuye al sobrepeso. Aumentar la actividad física es clave.';
+                        recommendationsText += 'Para el sobrepeso/obesidad: Aumenta gradualmente tu actividad física. Inicia con caminatas diarias de 30-45 minutos a paso ligero. Reduce el consumo de azúcares y grasas procesadas. Prioriza frutas, verduras y proteínas magras.\n\n';
+                    } else {
+                        analysisText += ' Tu nivel de actividad es moderado o alto. Revisa tu ingesta calórica y la calidad de tus alimentos.';
+                        recommendationsText += 'Para el sobrepeso/obesidad: Aunque eres activo, revisa tu dieta. Podrías estar consumiendo más calorías de las que quemas o la calidad nutricional no es óptima. Mantén tu entrenamiento y enfócate en una alimentación balanceada y consciente.\n\n';
+                    }
+                } else if (category === 'Bajo peso') {
+                    if (discipline === 'Resistencia (correr, nadar)' && intensity === 'Alta' && totalTrainingMinutes > 300) {
+                        analysisText += ' Tu bajo peso podría estar relacionado con un alto gasto calórico debido a tu disciplina de resistencia y alta intensidad. Asegúrate de consumir suficientes calorías.';
+                        recommendationsText += 'Para el bajo peso: Aumenta tu ingesta calórica con alimentos nutritivos y densos en energía (frutos secos, aguacate, aceites saludables). Considera añadir batidos de proteínas y aumentar ligeramente las porciones de carbohidratos complejos. Consulta a un nutricionista.\n\n';
+                    } else {
+                        analysisText += ' Tu bajo peso puede indicar una ingesta calórica insuficiente o una necesidad de aumentar la masa muscular.';
+                        recommendationsText += 'Para el bajo peso: Enfócate en aumentar tu ingesta calórica de manera saludable. Incorpora más proteínas y grasas saludables en tu dieta. Si no haces ejercicio de fuerza, considera iniciarlo para ganar masa muscular.\n\n';
+                    }
+                } else { // Peso normal
+                    analysisText += ' Tu peso está en un rango saludable. Mantener un estilo de vida activo y una dieta equilibrada es fundamental.';
+                    recommendationsText += 'Para el peso normal: Continúa con tus hábitos saludables de ejercicio y alimentación. Si tu objetivo es mejorar la composición corporal (más músculo, menos grasa), ajusta tu entrenamiento y dieta según sea necesario. Mantente hidratado y prioriza el descanso.\n\n';
+                }
+
+                // Recomendaciones según el objetivo
+                if (goal === 'Perder peso') {
+                    recommendationsText += 'Objetivo: Perder peso. Crea un déficit calórico moderado (300-500 kcal menos de tu gasto diario), prioriza proteínas para la saciedad y la masa muscular, y aumenta tu actividad física, incluyendo cardio y fuerza.\n\n';
+                } else if (goal === 'Ganar masa muscular') {
+                    recommendationsText += 'Objetivo: Ganar masa muscular. Consume un ligero superávit calórico, asegura una ingesta adecuada de proteínas (1.6-2.2g/kg de peso corporal) y enfócate en el entrenamiento de fuerza progresivo.\n\n';
+                } else if (goal === 'Mantener peso') {
+                    recommendationsText += 'Objetivo: Mantener peso. Mantén tu ingesta calórica en equilibrio con tu gasto. Continúa con una dieta variada y ejercicio regular para mantener tu salud y composición corporal.\n\n';
+                } else if (goal === 'Mejorar condición física') {
+                    recommendationsText += 'Objetivo: Mejorar condición física. Varía tus entrenamientos (cardio, fuerza, flexibilidad), busca la progresión constante y optimiza tu recuperación con buen descanso y nutrición adecuada.\n\n';
+                }
+
+                recommendationsText += '***Descargo de responsabilidad:*** Esta aplicación proporciona orientación general y no sustituye el consejo de un profesional de la salud (médico, nutricionista o entrenador certificado). Consulta siempre a un experto antes de realizar cambios significativos en tu dieta o rutina de ejercicio.';
+
+                setAdvancedAnalysis(analysisText);
+                setRecommendations(recommendationsText);
+                setShowResults(true); // Mostrar la sección de resultados
+            };
+
+            return (
+                <div className="min-h-screen bg-gradient-to-br from-blue-100 to-purple-200 flex items-center justify-center p-4 font-inter">
+                    <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-4xl border border-gray-200">
+                        <h1 className="text-4xl font-extrabold text-center text-gray-800 mb-8">
+                            Calculadora de IMC Avanzada
+                        </h1>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                            {/* Sección de entrada de datos */}
+                            <div className="space-y-4">
+                                <div>
+                                    <label htmlFor="height" className="block text-gray-700 font-semibold mb-1">Altura (cm):</label>
+                                    <input
+                                        type="number"
+                                        id="height"
+                                        value={height}
+                                        onChange={(e) => setHeight(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                                        placeholder="Ej: 175"
+                                        min="1"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="weight" className="block text-gray-700 font-semibold mb-1">Peso (kg):</label>
+                                    <input
+                                        type="number"
+                                        id="weight"
+                                        value={weight}
+                                        onChange={(e) => setWeight(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                                        placeholder="Ej: 70"
+                                        min="1"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="age" className="block text-gray-700 font-semibold mb-1">Edad:</label>
+                                    <input
+                                        type="number"
+                                        id="age"
+                                        value={age}
+                                        onChange={(e) => setAge(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                                        placeholder="Ej: 30"
+                                        min="1"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="gender" className="block text-gray-700 font-semibold mb-1">Género:</label>
+                                    <select
+                                        id="gender"
+                                        value={gender}
+                                        onChange={(e) => setGender(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200 bg-white"
+                                    >
+                                        <option value="">Selecciona</option>
+                                        <option value="male">Masculino</option>
+                                        <option value="female">Femenino</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="space-y-4">
+                                <div>
+                                    <label htmlFor="trainingDays" className="block text-gray-700 font-semibold mb-1">Días de entrenamiento a la semana:</label>
+                                    <input
+                                        type="number"
+                                        id="trainingDays"
+                                        value={trainingDays}
+                                        onChange={(e) => setTrainingDays(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                                        placeholder="Ej: 3"
+                                        min="0"
+                                        max="7"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="trainingDuration" className="block text-gray-700 font-semibold mb-1">Duración por entrenamiento (minutos):</label>
+                                    <input
+                                        type="number"
+                                        id="trainingDuration"
+                                        value={trainingDuration}
+                                        onChange={(e) => setTrainingDuration(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200"
+                                        placeholder="Ej: 60"
+                                        min="0"
+                                    />
+                                </div>
+                                <div>
+                                    <label htmlFor="intensity" className="block text-gray-700 font-semibold mb-1">Intensidad del entrenamiento:</label>
+                                    <select
+                                        id="intensity"
+                                        value={intensity}
+                                        onChange={(e) => setIntensity(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200 bg-white"
+                                    >
+                                        <option value="">Selecciona</option>
+                                        <option value="Baja">Baja</option>
+                                        <option value="Moderada">Moderada</option>
+                                        <option value="Alta">Alta</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label htmlFor="discipline" className="block text-gray-700 font-semibold mb-1">Tipo de disciplina:</label>
+                                    <select
+                                        id="discipline"
+                                        value={discipline}
+                                        onChange={(e) => setDiscipline(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200 bg-white"
+                                    >
+                                        <option value="">Selecciona</option>
+                                        <option value="Ninguna">Ninguna</option>
+                                        <option value="Resistencia (correr, nadar)">Resistencia (correr, nadar)</option>
+                                        <option value="Fuerza (levantamiento de pesas)">Fuerza (levantamiento de pesas)</option>
+                                        <option value="Deportes de equipo (fútbol, baloncesto)">Deportes de equipo (fútbol, baloncesto)</option>
+                                        <option value="Flexibilidad/Equilibrio (yoga, pilates)">Flexibilidad/Equilibrio (yoga, pilates)</option>
+                                        <option value="Mixta (varios tipos)">Mixta (varios tipos)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label htmlFor="goal" className="block text-gray-700 font-semibold mb-1">Tu objetivo principal:</label>
+                                    <select
+                                        id="goal"
+                                        value={goal}
+                                        onChange={(e) => setGoal(e.target.value)}
+                                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-200 bg-white"
+                                    >
+                                        <option value="">Selecciona</option>
+                                        <option value="Perder peso">Perder peso</option>
+                                        <option value="Ganar masa muscular">Ganar masa muscular</option>
+                                        <option value="Mantener peso">Mantener peso</option>
+                                        <option value="Mejorar condición física">Mejorar condición física</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Botón de cálculo */}
+                        <button
+                            onClick={calculateAndAnalyze}
+                            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transform hover:scale-105 transition duration-300 ease-in-out text-lg"
+                        >
+                            Calcular y Analizar
+                        </button>
+
+                        {/* Sección de resultados, visible solo después del cálculo */}
+                        {showResults && (
+                            <div className="mt-10 p-6 bg-blue-50 rounded-2xl border border-blue-200 shadow-inner">
+                                <h2 className="text-3xl font-bold text-blue-800 mb-4 text-center">Tus Resultados y Análisis</h2>
+                                {bmi && (
+                                    <p className="text-xl text-gray-700 mb-2">
+                                        <span className="font-semibold">Tu IMC:</span> {bmi}
+                                    </p>
+                                )}
+                                {bmiCategory && (
+                                    <p className="text-xl text-gray-700 mb-4">
+                                        <span className="font-semibold">Categoría IMC:</span> <span className="font-bold text-blue-700">{bmiCategory}</span>
+                                    </p>
+                                )}
+
+                                {advancedAnalysis && (
+                                    <div className="mb-4">
+                                        <h3 className="text-2xl font-bold text-blue-700 mb-2">Análisis Detallado:</h3>
+                                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap">{advancedAnalysis}</p>
+                                    </div>
+                                )}
+
+                                {recommendations && (
+                                    <div>
+                                        <h3 className="text-2xl font-bold text-blue-700 mb-2">Recomendaciones Personalizadas:</h3>
+                                        <p className="text-gray-800 leading-relaxed whitespace-pre-wrap">{recommendations}</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        // Renderiza el componente React en el elemento con id 'root'
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
