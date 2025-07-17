@@ -359,7 +359,7 @@ const App = () => {
                 </button>
 
                 {message && (
-                    <p className="text-red-500 text-center mt-4 text-sm">{message}</p>
+                    <p className="text-red-500 text-center mt-4 text-sm font-bold">{message}</p>
                 )}
 
                 {/* Sección de resultados del IMC y recomendaciones iniciales */}
