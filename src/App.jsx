@@ -267,7 +267,7 @@ const App = () => {
                         <input
                             type="number"
                             id="weight"
-                            className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-200"
+                            className="shadow appearance-none border rounded-xl w-full py-3 px-4 text-gray-700 leading-tight focus:outline-none focus:ring-2 focus:ring-500 transition duration-200"
                             value={weight}
                             onChange={(e) => setWeight(e.target.value)}
                             placeholder="Ej: 70"
