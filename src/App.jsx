@@ -410,7 +410,7 @@ const App = () => {
                 {/* Indicador de carga */}
                 {isLoading && (
                     <div className="mt-8 text-center text-lg text-gray-600">
-                        <div className="animate-spin inline-block w-8 h-8 border-4 border-t-4 border-blue-500 border-gray-200 rounded-full"></div>
+                        <div className="animate-spin inline-block w-8 h-8 border-4 border-t-4 border-blue-500 rounded-full"></div>
                         <p className="mt-2">Generando plan(es) personalizado(s)...</p>
                     </div>
                 )}
@@ -438,3 +438,7 @@ const App = () => {
 };
 
 export default App;
+// Asegúrate de que la API key esté configurada correctamente en tu entorno de Canvas
+// y que la API de Gemini esté habilitada para tu proyecto.
+// Este código utiliza la API de Gemini para generar planes personalizados basados en los datos del usuario.
+// Asegúrate de manejar adecuadamente la API key y las credenciales en producción.
