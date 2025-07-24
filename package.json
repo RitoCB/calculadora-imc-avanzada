@@ -1,8 +1,20 @@
 {
-  "name": "calculadora",
-  "private": true,
+  "name": "imc",
   "version": "0.0.0",
+  "private": true,
+  "description": "IMC calculator",
+  "homepage": "https://github.com/RitoCB/calculadora-imc-avanzada#readme",
+  "bugs": {
+    "url": "https://github.com/RitoCB/calculadora-imc-avanzada/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RitoCB/calculadora-imc-avanzada.git"
+  },
+  "license": "ISC",
+  "author": "Raúl Carpio",
   "type": "module",
+  "main": "eslint.config.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
