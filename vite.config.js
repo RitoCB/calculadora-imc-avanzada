@@ -1,10 +1,9 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import react from 'react';
+import tailwindcss from '@tailwindcss/vite'
 
-// https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
-  // --- ¡Añade esta línea para GitHub Pages! ---
-  base: '/calculadora-imc-avanzada/', // ¡IMPORTANTE! Reemplaza con el nombre exacto de tu repositorio
-  // ------------------------------------------
-});
+  plugins: [
+    tailwindcss(),
+  ],
+})
