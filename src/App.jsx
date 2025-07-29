@@ -438,7 +438,3 @@ const App = () => {
 };
 
 export default App;
-// Asegúrate de que la API key esté configurada correctamente en tu entorno de Canvas
-// y que la API de Gemini esté habilitada para tu proyecto.
-// Este código utiliza la API de Gemini para generar planes personalizados basados en los datos del usuario.
-// Asegúrate de manejar adecuadamente la API key y las credenciales en producción.
