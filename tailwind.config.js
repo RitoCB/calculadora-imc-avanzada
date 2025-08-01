@@ -1,9 +1,8 @@
-// tailwind.config.js
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    "./index.html", // Asegúrate de que esto apunta a tu archivo HTML principal
-    "./src/**/*.{js,ts,jsx,tsx}", // Esto es importante para los archivos de React
+    "./*.html", // Escanea todos los archivos HTML en la raíz del proyecto
+    "./src/**/*.{js,ts,jsx,tsx}", // Escanea archivos JS/TS en la carpeta src
   ],
   theme: {
     extend: {},
